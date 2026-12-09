@@ -1,0 +1,116 @@
+[project]
+name = "tensor-program-optimization"
+version = "0.1.0"
+description = ""
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "marimo>=0.25.2",
+    "mlc-ai-cu128",
+    "numpy",
+]
+
+[dependency-groups]
+dev = [
+    "pyrefly>=1.5.0",
+    "ruff>=0.17.6",
+]
+
+# Not an installable package: the scripts at the repo root import each other directly.
+[tool.uv]
+package = false
+
+# TVM ships from a flat wheel index, not PyPI.
+[[tool.uv.index]]
+name = "mlc"
+url = "https://mlc.ai/wheels"
+format = "flat"
+explicit = true
+
+[tool.uv.sources]
+mlc-ai-cu128 = { index = "mlc" }
+
+#######################################################
+# Marimo settings
+#######################################################
+[tool.marimo.formatting]
+line_length = 120
+
+[tool.marimo.display]
+default_width = "full"
+
+[tool.marimo.save]
+autosave = "after_delay"
+autosave_delay = 1000
+[tool.marimo.runtime]
+output_max_bytes = 20_000_000
+# Lets notebooks import the assignment modules (gemm_relu_add, trace_submission) from the repo root.
+# Resolved relative to this file, so it works from any launch directory.
+pythonpath = ["."]
+
+[tool.marimo.language_servers.pyrefly]
+enabled = true
+
+#######################################################
+# Ruff settings
+#######################################################
+[tool.ruff]
+line-length = 120
+preview = true
+
+[tool.ruff.format]
+preview = true
+quote-style = "double"
+docstring-code-format = true
+indent-style = "space"
+skip-magic-trailing-comma = true
+
+[tool.ruff.lint]
+select = ["ALL"]
+ignore = [
+    "C90", # mccabe
+    "CPY", # flake8-copyright
+    "FA", # flake8-future-annotations
+    "PGH", # pygrep-hooks
+    "TD", # flake8-todos
+    "YTT", # flake8-2020
+
+    # disable these rules to use the ruff formatter.
+    "COM812", # missing-trailing-comma
+    "COM819", # prohibited-trailing-comma
+    "D100",   # Missing docstring in public module
+    "D101",   # Missing docstring in public class
+    "D103",   # Missing docstring in public function
+    "D104",   # Missing docstring in public package
+    "D206",   # docstring-tab-indentation
+    "D300",   # triple-single-quotes
+    "D400",   # First line ends with period
+    "D415",   # first line should end with a period, question mark, or exclamation
+    "DOC201", # Return not documented
+    "DTZ005",
+    "E111",   # indentation-with-invalid-multiple
+    "E114",   # indentation-with-invalid-multiple-comment
+    "E117",   # over-indented
+    "E501",   # line-too-long
+    "FBT003", # Boolean positional val in function arg
+    "Q000",   # bad-quotes-inline-string
+    "Q001",   # bad-quotes-multiline-string
+    "Q002",   # bad-quotes-docstring
+    "Q003",   # avoidable-escaped-quote
+    "S101",   # Asserts
+    "TRY300", # Consider moving this statement to an else block
+    "SIM108", # X if bla else Y
+    "W191",   # tab-indentation
+]
+task-tags = ["TODO"]
+fixable = ["ALL"]
+unfixable = [
+    "D", # Dont fix docstyle from others
+]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.isort]
+# The formatter drops magic trailing commas, so isort must not treat them as a split directive.
+split-on-trailing-comma = false
