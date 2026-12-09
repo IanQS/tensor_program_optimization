@@ -170,8 +170,8 @@ def _(mo):
 def _(mo):
     mo.md(r"""
     ```python
-    from tvm import tir
-    from tvm.script import tir as T
+    from tvm import s_tir
+    from tvm.script import tirx as T
 
     M = 2048
     N = 2048
@@ -184,11 +184,11 @@ def _(mo):
         C: T.Buffer((M, N), "float32"),
         D: T.Buffer((M, N), "float32"),
     ) -> None:
-        matmul = T.alloc_buffer((M, N), "float32", scope="global")
-        relu = T.alloc_buffer((M, N), "float32", scope="global")
+        matmul = T.sblock_alloc_buffer((M, N), "float32", scope="global")
+        relu = T.sblock_alloc_buffer((M, N), "float32", scope="global")
         # Compute GeMM
         for i, j, k in T.grid(M, N, K):
-            with T.block("gemm"):
+            with T.sblock("gemm"):
                 vi = T.axis.spatial(M, i)
                 vj = T.axis.spatial(N, j)
                 vk = T.axis.reduce(K, k)
@@ -197,18 +197,18 @@ def _(mo):
                 matmul[vi, vj] += A[vi, vk] * B[vk, vj]
         # Compute ReLU
         for i, j in T.grid(M, N):
-            with T.block("relu"):
+            with T.sblock("relu"):
                 vi = T.axis.spatial(M, i)
                 vj = T.axis.spatial(N, j)
                 relu[vi, vj] = T.max(matmul[vi, vj], T.float32(0))
         # Compute add
         for i, j in T.grid(M, N):
-            with T.block("add"):
+            with T.sblock("add"):
                 vi = T.axis.spatial(M, i)
                 vj = T.axis.spatial(N, j)
                 D[vi, vj] = relu[vi, vj] + C[vi, vj]
 
-    sch = tir.Schedule(gemm_relu_add)
+    sch = s_tir.Schedule(gemm_relu_add)
     ```
     """)
 
@@ -235,9 +235,9 @@ def _(mo):
       * The second one defines the ReLU computation, which element-wisely takes the maximum
       of `matmul` and zero.
       * The third one describes the element-wise addition of the ReLU result and the input tensor `C`.
-    * After defining the function, we create a `tir.Schedule` instance with regard to this function.
-    `tir.Schedule` is the core tool in this assignment you will use to optimize this function.
-    `tir.Schedule` provides the a set of function transformations (which we call "schedule primitives")
+    * After defining the function, we create a `s_tir.Schedule` instance with regard to this function.
+    `s_tir.Schedule` is the core tool in this assignment you will use to optimize this function.
+    `s_tir.Schedule` provides the a set of function transformations (which we call "schedule primitives")
     that help accelerate the function execution on hardware.
     We will introduce these schedule primitives later.
     """)
@@ -589,7 +589,7 @@ def _(mo):
 def _(mo):
     mo.md(r"""
     You need to implement the epilogue fusion in the `epilogue_fusion` function in `gemm_relu_add.py`,
-    where you will use `get_block` to retrieve the computation of addition and ReLU,
+    where you will use `get_sblock` to retrieve the computation of addition and ReLU,
     and use `reverse_compute_inline` [(docs)](https://tvm.apache.org/docs/reference/api/python/tir/schedule.html#tvm.tir.schedule.Schedule.reverse_compute_inline)
     to inline the addition and ReLU into the write-back stage of GeMM.
     """)
@@ -774,7 +774,7 @@ def _(mo):
 
     If you want to define a search space that goes beyond a single schedule,
     the primitive [`Schedule.sample_perfect_tile`](https://tvm.apache.org/docs/reference/api/python/tir/schedule.html#tvm.tir.schedule.Schedule.sample_perfect_tile)
-    in `tir.Schedule` helps you to sample the tile sizes from the specified loop.
+    in `s_tir.Schedule` helps you to sample the tile sizes from the specified loop.
     For example, for a given schedule `sch`, a given loop `i` with loop length `length`,
     ```python
     tile0, tile1, tile2, tile3 = sch.sample_perfect_tile(i, n=4)
@@ -850,9 +850,9 @@ def _(mo):
     ```
     in the end, and a function `apply_trace` printed out:
     ```python
-    # from tvm import tir
-    def apply_trace(sch: tir.Schedule) -> None:
-      b0 = sch.get_block(name="gemm", func_name="main")
+    # from tvm import s_tir
+    def apply_trace(sch: s_tir.Schedule) -> None:
+      b0 = sch.get_sblock(name="gemm", func_name="main")
       # ...
     ```
 
