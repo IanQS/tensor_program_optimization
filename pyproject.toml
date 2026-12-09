@@ -5,14 +5,17 @@ description = ""
 readme = "README.md"
 requires-python = ">=3.14"
 dependencies = [
+    "cuda-bindings>=13,<14",
     "marimo>=0.25.2",
-    "mlc-ai-cu128",
+    "mlc-ai-cu130",
+    "apache-tvm-ffi==0.1.10",
     "numpy",
 ]
 
 [dependency-groups]
 dev = [
     "pyrefly>=1.5.0",
+    "pytest>=9.2.0",
     "ruff>=0.17.6",
 ]
 
@@ -28,7 +31,7 @@ format = "flat"
 explicit = true
 
 [tool.uv.sources]
-mlc-ai-cu128 = { index = "mlc" }
+mlc-ai-cu130 = { index = "mlc" }
 
 #######################################################
 # Marimo settings

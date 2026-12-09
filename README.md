@@ -4,12 +4,15 @@ Schedule and auto-tune a fused `ReLU(A @ B) + C` kernel with TVM TensorIR on an 
 
 ## Setup
 
-Requires [uv](https://docs.astral.sh/uv/) and a CUDA 12 toolkit (`libcudart.so.12`, `nvcc`) on the host.
+Requires [uv](https://docs.astral.sh/uv/), an NVIDIA GPU, and a CUDA 13 toolkit (on Arch: `pacman -S cuda`, installed to `/opt/cuda`).
 
 ```shell
 uv sync
+export PATH=/opt/cuda/bin:$PATH CUDA_PATH=/opt/cuda LD_LIBRARY_PATH=/opt/cuda/lib64
 uv run marimo edit main.py
 ```
+
+The TVM wheel (`mlc-ai-cu130` 0.20.0) comes from the mlc.ai index, and `apache-tvm-ffi` is pinned to 0.1.10 to match it. The nightly wheels segfault on kernel launch with CUDA 13.5. The course's original TVM predates this wheel, so the code uses the newer `s_tir` and `tirx` names.
 
 ## Layout
 
